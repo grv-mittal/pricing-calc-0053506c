@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#f4f4fb" />
+  <title>Pricing Calculators</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: oklch(0.984 0.003 264);
+      --surface: oklch(1 0 0);
+      --surface-2: oklch(0.972 0.004 264);
+      --field: oklch(0.978 0.004 264);
+      --border: oklch(0.915 0.006 264);
+      --border-strong: oklch(0.86 0.008 264);
+      --ink: oklch(0.24 0.012 266);
+      --ink-2: oklch(0.44 0.012 266);
+      --ink-3: oklch(0.58 0.01 266);
+      --accent: oklch(0.52 0.155 264);
+      --accent-strong: oklch(0.45 0.16 264);
+      --accent-ink: oklch(0.99 0.01 264);
+      --accent-soft: oklch(0.955 0.028 264);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow-sm: 0 1px 2px oklch(0.3 0.02 266 / 0.05);
+      --shadow: 0 1px 3px oklch(0.3 0.02 266 / 0.06), 0 14px 44px oklch(0.3 0.03 266 / 0.08);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(120% 60% at 50% -5%, oklch(0.962 0.022 264) 0%, transparent 55%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+      display: flex; justify-content: center;
+      padding: max(1.25rem, env(safe-area-inset-top)) 1rem calc(2.5rem + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .app { width: 100%; max-width: 27rem; }
+
+    /* Header */
+    .head { margin-bottom: 1.15rem; padding: 0 0.25rem; }
+    .mark {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      font-size: 0.68rem; font-weight: 600; letter-spacing: 0.05em;
+      color: var(--ink-3); text-transform: uppercase;
+    }
+    .mark .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .head h1 { font-size: 1.5rem; font-weight: 680; letter-spacing: -0.025em; margin-top: 0.45rem; }
+    .head p { color: var(--ink-2); font-size: 0.88rem; margin-top: 0.25rem; font-weight: 450; }
+
+    /* Segmented switcher */
+    .seg {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 0.3rem; margin-bottom: 1rem;
+    }
+    .seg button {
+      appearance: none; border: 0; background: transparent; cursor: pointer;
+      font: inherit; font-size: 0.84rem; font-weight: 550; color: var(--ink-2);
+      padding: 0.7rem 0.5rem; border-radius: 10px; -webkit-tap-highlight-color: transparent;
+      transition: color 0.18s var(--ease), background 0.18s var(--ease), box-shadow 0.18s var(--ease);
+    }
+    .seg button:active { transform: scale(0.985); }
+    .seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+    .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Card */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+      animation: fade 0.38s var(--ease) both;
+    }
+    .card[hidden] { display: none; }
+    @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    /* Inputs */
+    .inputs { padding: 1.25rem 1.25rem 1.35rem; }
+    .inputs h2 { font-size: 1rem; font-weight: 620; letter-spacing: -0.01em; margin-bottom: 1.1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .inputs h2 .arr { color: var(--ink-3); font-weight: 400; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem 0.85rem; }
+    .field { display: flex; flex-direction: column; gap: 0.4rem; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 0.78rem; font-weight: 550; color: var(--ink-2); }
+    .control {
+      display: flex; align-items: center; gap: 0.4rem;
+      background: var(--field); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); padding: 0 0.85rem; height: 3rem;
+      transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease), background 0.16s var(--ease);
+    }
+    .control:focus-within { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3.5px var(--accent-soft); }
+    .control input {
+      appearance: none; border: 0; background: transparent; outline: none;
+      font: inherit; font-size: 1rem; font-weight: 550; color: var(--ink);
+      width: 100%; min-width: 0; font-variant-numeric: tabular-nums;
+    }
+    .control input::-webkit-outer-spin-button, .control input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .control input[type=number] { -moz-appearance: textfield; }
+    .control .unit { font-size: 0.9rem; font-weight: 550; color: var(--ink-3); flex-shrink: 0; }
+    .control.fixed { background: var(--surface-2); border-style: dashed; }
+    .control.fixed input { color: var(--ink-2); }
+    .control .tag { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); flex-shrink: 0; }
+
+    /* Result panel */
+    .panel {
+      background: linear-gradient(180deg, var(--surface-2) 0%, oklch(0.96 0.007 264) 100%);
+      border-top: 1px solid var(--border);
+      padding: 1.35rem 1.25rem 1.45rem;
+    }
+    .panel .reslabel { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); }
+    .hero { display: flex; align-items: baseline; gap: 0.45rem; margin-top: 0.4rem; }
+    .hero .big { font-size: 2.7rem; font-weight: 720; letter-spacing: -0.03em; color: var(--accent-strong); font-variant-numeric: tabular-nums; line-height: 1; }
+    .hero .cur { font-size: 1.05rem; font-weight: 600; color: var(--ink-3); }
+    .herosub { font-size: 0.84rem; color: var(--ink-2); margin-top: 0.6rem; line-height: 1.55; }
+    .herosub b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .breakdown { margin-top: 1.35rem; }
+    .breakdown .cap { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 0.3rem; }
+    .row {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+      padding: 0.7rem 0; border-top: 1px dashed var(--border);
+    }
+    .row .left { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+    .row .item { font-size: 0.9rem; font-weight: 550; color: var(--ink); }
+    .row .how { font-family: var(--mono); font-size: 0.7rem; color: var(--ink-3); }
+    .row .val { font-weight: 600; font-size: 0.95rem; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .row.goal { border-top: 1px solid var(--border-strong); margin-top: 0.15rem; padding-top: 0.85rem; }
+    .row.goal .item { color: var(--accent-strong); font-weight: 650; }
+    .row.goal .val { color: var(--accent-strong); font-weight: 700; font-size: 1.05rem; }
+
+    footer { margin-top: 1.25rem; text-align: center; font-size: 0.72rem; color: var(--ink-3); }
+
+    @media (max-width: 340px) { .grid { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <span class="mark"><span class="dot"></span> Pricing</span>
+      <h1>Pricing Calculators</h1>
+      <p>Edit any input. Figures update live.</p>
+    </header>
+
+    <div class="seg" role="tablist" aria-label="Choose calculator">
+      <button role="tab" id="tab-1" aria-selected="true" aria-controls="panel-1" onclick="showTab(1)">Base &rarr; Invoice</button>
+      <button role="tab" id="tab-2" aria-selected="false" aria-controls="panel-2" onclick="showTab(2)">Discount off MRP</button>
+    </div>
+
+    <!-- Calculator 1 -->
+    <section class="card" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+      <div class="inputs">
+        <h2>Base <span class="arr">&rarr;</span> Invoice</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="c1_base">Base</label>
+            <div class="control"><input type="number" inputmode="decimal" step="any" id="c1_base" value="1050" /></div>
+          </div>
+          <div class="field">
+            <label for="c1_margin">Margin</label>
+            <div class="control"><input type="number" inputmode="decimal" step="any" id="c1_margin" value="20" /><span class="unit">%</span></div>
+          </div>
+          <div class="field">
+            <label for="c1_agent">Agent</label>
+            <div class="control"><input type="number" inputmode="decimal" step="any" id="c1_agent" value="5" /><span class="unit">%</span></div>
+          </div>
+          <div class="field">
+            <label for="c1_scheme">Scheme</label>
+            <div class="control"><input type="number" inputmode="decimal" step="any" id="c1_scheme" value="7" /><span class="unit">%</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <span class="reslabel">Invoice amount</span>
+        <div class="hero"><span class="cur">₹</span><span class="big" id="c1_hero">-</span></div>
+        <div class="breakdown">
+          <div class="cap">Cost breakup</div>
+          <div class="row"><div class="left"><span class="item">Base</span><span class="how">input</span></div><span class="val" id="c1_v_base">-</span></div>
+          <div class="row"><div class="left"><span class="item">Cost to company</span><span class="how" id="c1_h_ctc"></span></div><span class="val" id="c1_v_ctc">-</span></div>
+          <div class="row"><div class="left"><span class="item">Agent commission</span><span class="how" id="c1_h_agent"></span></div><span class="val" id="c1_v_agent">-</span></div>
+          <div class="row"><div class="left"><span class="item">Scheme</span><span class="how" id="c1_h_scheme"></span></div><span class="val" id="c1_v_scheme">-</span></div>
+          <div class="row goal"><div class="left"><span class="item">Invoice amount</span><span class="how" id="c1_h_inv"></span></div><span class="val" id="c1_v_inv">-</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calculator 2 -->
+    <section class="card" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+      <div class="inputs">
+        <h2>Discount off MRP</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="c2_mrp">MRP</label>
+            <div class="control fixed"><input type="number" id="c2_mrp" value="100" readonly tabindex="-1" /><span class="tag">fixed</span></div>
+          </div>
+          <div class="field">
+            <label for="c2_mfdisc">Mfr discount</label>
+            <div class="control"><input type="number" inputmode="decimal" step="any" id="c2_mfdisc" value="66.52" /><span class="unit">%</span></div>
+          </div>
+          <div class="field">
+            <label for="c2_selfm">Self margin</label>
+            <div class="control"><input type="number" inputmode="decimal" step="any" id="c2_selfm" value="20" /><span class="unit">%</span></div>
+          </div>
+          <div class="field">
+            <label for="c2_agent">Agent margin</label>
+            <div class="control"><input type="number" inputmode="decimal" step="any" id="c2_agent" value="7" /><span class="unit">%</span></div>
+          </div>
+          <div class="field full">
+            <label for="c2_scheme">Scheme margin</label>
+            <div class="control"><input type="number" inputmode="decimal" step="any" id="c2_scheme" value="2" /><span class="unit">%</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <span class="reslabel">Discount off MRP</span>
+        <div class="hero"><span class="big" id="c2_hero">-</span><span class="cur">%</span></div>
+        <div class="breakdown">
+          <div class="cap">Per-100 breakup</div>
+          <div class="row"><div class="left"><span class="item">MRP</span><span class="how">fixed</span></div><span class="val" id="c2_v_mrp">-</span></div>
+          <div class="row"><div class="left"><span class="item">Price to self</span><span class="how" id="c2_h_pts"></span></div><span class="val" id="c2_v_pts">-</span></div>
+          <div class="row"><div class="left"><span class="item">Cost to company</span><span class="how" id="c2_h_ctc"></span></div><span class="val" id="c2_v_ctc">-</span></div>
+          <div class="row"><div class="left"><span class="item">Agent margin</span><span class="how" id="c2_h_agent"></span></div><span class="val" id="c2_v_agent">-</span></div>
+          <div class="row"><div class="left"><span class="item">Scheme margin</span><span class="how" id="c2_h_scheme"></span></div><span class="val" id="c2_v_scheme">-</span></div>
+          <div class="row"><div class="left"><span class="item">Selling price</span><span class="how" id="c2_h_sp"></span></div><span class="val" id="c2_v_sp">-</span></div>
+          <div class="row goal"><div class="left"><span class="item">Discount off MRP</span><span class="how" id="c2_h_disc"></span></div><span class="val" id="c2_v_disc">-</span></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>Runs entirely in your browser. Nothing is sent anywhere.</footer>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const num = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
+    const money = v => v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const pc = v => (Math.round(v * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+    function showTab(n) {
+      $('panel-1').hidden = n !== 1;
+      $('panel-2').hidden = n !== 2;
+      $('tab-1').setAttribute('aria-selected', n === 1);
+      $('tab-2').setAttribute('aria-selected', n === 2);
+    }
+
+    function calc1() {
+      const base = num('c1_base'), m = num('c1_margin'), a = num('c1_agent'), s = num('c1_scheme');
+      const ctc = base * (1 + m / 100);
+      const inv = ctc / ((1 - a / 100) * (1 - s / 100));
+      const agentAmt = inv * (a / 100);
+      const schemeAmt = inv * (1 - a / 100) * (s / 100);
+      $('c1_hero').textContent = money(inv);
+      $('c1_v_base').textContent = money(base);
+      $('c1_h_ctc').textContent = `× (1 + ${pc(m)}%)`;
+      $('c1_v_ctc').textContent = money(ctc);
+      $('c1_h_agent').textContent = `@ ${pc(a)}%`;
+      $('c1_v_agent').textContent = '+ ' + money(agentAmt);
+      $('c1_h_scheme').textContent = `@ ${pc(s)}%`;
+      $('c1_v_scheme').textContent = '+ ' + money(schemeAmt);
+      $('c1_h_inv').textContent = `total`;
+      $('c1_v_inv').textContent = money(inv);
+    }
+
+    function calc2() {
+      const mrp = num('c2_mrp'), d = num('c2_mfdisc'), sm = num('c2_selfm'), a = num('c2_agent'), s = num('c2_scheme');
+      const pts = mrp * (1 - d / 100);
+      const ctc = pts * (1 + sm / 100);
+      const sp = ctc / ((1 - a / 100) * (1 - s / 100));
+      const agentAmt = sp * (a / 100);
+      const schemeAmt = sp * (1 - a / 100) * (s / 100);
+      const disc = mrp ? ((mrp - sp) / mrp) * 100 : 0;
+      $('c2_hero').textContent = pc(disc);
+      $('c2_v_mrp').textContent = money(mrp);
+      $('c2_h_pts').textContent = `× (1−${pc(d)}%)`;
+      $('c2_v_pts').textContent = money(pts);
+      $('c2_h_ctc').textContent = `× (1 + ${pc(sm)}%)`;
+      $('c2_v_ctc').textContent = money(ctc);
+      $('c2_h_agent').textContent = `@ ${pc(a)}%`;
+      $('c2_v_agent').textContent = '+ ' + money(agentAmt);
+      $('c2_h_scheme').textContent = `@ ${pc(s)}%`;
+      $('c2_v_scheme').textContent = '+ ' + money(schemeAmt);
+      $('c2_h_sp').textContent = `total`;
+      $('c2_v_sp').textContent = money(sp);
+      $('c2_h_disc').textContent = `(MRP − SP) ÷ MRP`;
+      $('c2_v_disc').textContent = pc(disc) + '%';
+    }
+
+    document.querySelectorAll('#panel-1 input').forEach(el => el.addEventListener('input', calc1));
+    document.querySelectorAll('#panel-2 input').forEach(el => el.addEventListener('input', calc2));
+    calc1(); calc2();
+  </script>
+</body>
+</html>
